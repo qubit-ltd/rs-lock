@@ -60,11 +60,10 @@ Both conditions are derived from the same protected state.
 > `ParkingLotMonitor`. Enable `monitor` for the former and both `monitor` and
 > `parking-lot` for the latter; Section 4 shows the dependency declarations.
 
-For the blocking example, combine the following three marked Rust blocks in
+For the blocking example, combine the following three Rust blocks in
 order. Keep their imports as written: the state block owns the shared-state
 imports and the operations block owns `Monitor`.
 
-<!-- rs-lock-example: queue-state -->
 ```rust
 use std::{
     collections::VecDeque,
@@ -97,7 +96,6 @@ removing, or closing can make one of the waiting groups ready.
 The domain functions depend on the monitor capabilities they use, not on a
 specific lock type or condition-variable guard.
 
-<!-- rs-lock-example: queue-ops -->
 ```rust
 use qubit_lock::Monitor;
 
@@ -151,7 +149,6 @@ readiness. Each waiter then rechecks its own predicate while holding the
 monitor lock. This does not make `notify_all` universally better: when every
 waiter has the same predicate, `notify_one` is usually the better choice.
 
-<!-- rs-lock-example: blocking-main -->
 ```rust
 use std::sync::Arc;
 
@@ -213,7 +210,6 @@ queue, `TimedOut` means the final locked predicate check was still false, and
 `Err(TimeError)` identifies Timer registration or completion failure rather
 than a real timeout.
 
-<!-- rs-lock-example: timed-ops -->
 ```rust
 use std::time::Duration;
 
@@ -245,7 +241,6 @@ Every concrete monitor provides `with_timer`. The test injects a
 `ManualMonotonicClock` into the production `ParkingLotMonitor` type and advances
 only after the waiter is registered:
 
-<!-- rs-lock-example: manual-main -->
 ```rust
 use std::sync::Arc;
 
@@ -303,7 +298,6 @@ Combine the shared state block with `tokio-main` below, without the blocking
 operations or main blocks. Enable `async-monitor` and directly depend on Tokio
 with `macros`, `rt-multi-thread`, and `time` enabled.
 
-<!-- rs-lock-example: tokio-main -->
 ```rust
 use std::sync::Arc;
 
@@ -546,7 +540,6 @@ The types in this section require the `async-lock` feature.
 run a synchronous closure while holding the guard. The `try_*` methods do not
 wait.
 
-<!-- rs-lock-example: async-data-lock -->
 ```rust
 use qubit_lock::AsyncDataLock;
 
@@ -572,7 +565,6 @@ Any callback panic propagates; Tokio locks are not poisoned.
 `read_lock()` and `write_lock()` adapters. `AsyncReadLock` represents the
 shared side; `AsyncWriteLock` represents the exclusive side.
 
-<!-- rs-lock-example: async-rw-lock -->
 ```rust
 use qubit_lock::{AsyncLock, AsyncReadWriteLock};
 
@@ -793,7 +785,6 @@ domains are not interchangeable. If waiting is required, a deadline from a
 different domain returns a Timer domain error; timer registration or
 completion can also return an error.
 
-<!-- rs-lock-example: deadline-blocking -->
 ```rust
 use std::time::Duration;
 
@@ -816,7 +807,6 @@ retains its timer, so derive the deadline from that monitor before awaiting:
 This example requires `qubit-lock` with the `async-monitor` feature and a direct
 Tokio dependency with the `macros` and `rt-multi-thread` features.
 
-<!-- rs-lock-example: deadline-async -->
 ```rust
 use std::time::Duration;
 
@@ -856,7 +846,6 @@ that may make it ready must still take part in the monitor-lock handshake.
 Atomic ordering alone cannot stop a notification from falling between the
 predicate check and waiter registration:
 
-<!-- rs-lock-example: external-state-blocking -->
 ```rust
 use std::{
     sync::{
@@ -891,7 +880,6 @@ fn main() {
 The asynchronous protocol is the same; use the combined async helper so the
 update cannot straddle waiter registration:
 
-<!-- rs-lock-example: external-state-async -->
 ```rust
 use std::sync::{
     Arc,

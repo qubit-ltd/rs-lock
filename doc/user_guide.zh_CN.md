@@ -51,10 +51,9 @@
 > **Feature 前提：** 阻塞式案例使用 `StdMonitor` 和 `ParkingLotMonitor`。前者需要
 > `monitor`，后者同时需要 `monitor` 与 `parking-lot`；依赖声明见第 4 节。
 
-阻塞式示例按顺序组合下面三个带标记的 Rust 代码块。保留各块中的导入；状态块负责共享
+阻塞式示例按顺序组合下面三个 Rust 代码块。保留各块中的导入；状态块负责共享
 状态类型的导入，操作块负责导入 `Monitor`。
 
-<!-- rs-lock-example: queue-state -->
 ```rust
 use std::{
     collections::VecDeque,
@@ -85,7 +84,6 @@ impl<T> QueueState<T> {
 
 领域函数只依赖它们实际使用的 monitor 能力，而不依赖某一种具体锁或条件变量 guard。
 
-<!-- rs-lock-example: queue-ops -->
 ```rust
 use qubit_lock::Monitor;
 
@@ -137,7 +135,6 @@ worker 能继续执行；反过来也一样。因此，示例在任何可能改�
 `notify_all`，让每个等待者在持有 monitor 锁时重新检查自己的 predicate。这并不表示
 `notify_all` 永远更好：所有等待者使用同一个 predicate 时，`notify_one` 通常更合适。
 
-<!-- rs-lock-example: blocking-main -->
 ```rust
 use std::sync::Arc;
 
@@ -194,7 +191,6 @@ Result<WaitTimeoutResult<Option<T>>, qubit_clock::TimeError>
 最终持锁 predicate 检查仍为 false，`Err(TimeError)` 表示 Timer 注册或完成失败，而
 不是真实 timeout。
 
-<!-- rs-lock-example: timed-ops -->
 ```rust
 use std::time::Duration;
 
@@ -225,7 +221,6 @@ where
 每个具体 monitor 都提供 `with_timer`。测试向生产使用的 `ParkingLotMonitor` 注入
 `ManualMonotonicClock`，并且只在 waiter 注册后推进时间：
 
-<!-- rs-lock-example: manual-main -->
 ```rust
 use std::sync::Arc;
 
@@ -284,7 +279,6 @@ qubit-lock = { version = "0.14", default-features = false, features = ["async-mo
 tokio = { version = "1.54", default-features = false, features = ["macros", "rt-multi-thread", "time"] }
 ```
 
-<!-- rs-lock-example: tokio-main -->
 ```rust
 use std::sync::Arc;
 
@@ -511,7 +505,6 @@ parking_lot 和 Tokio 锁没有 poisoning，因此它们只会报告竞争。
 不会阻塞 executor 线程；它们等待获取锁，然后在持有 guard 时运行同步闭包。
 `try_*` 方法不会等待。
 
-<!-- rs-lock-example: async-data-lock -->
 ```rust
 use qubit_lock::AsyncDataLock;
 
@@ -537,7 +530,6 @@ async fn main() {
 `read_lock()` 和 `write_lock()` adapter。`AsyncReadLock` 表示共享侧，
 `AsyncWriteLock` 表示独占侧。
 
-<!-- rs-lock-example: async-rw-lock -->
 ```rust
 use qubit_lock::{AsyncLock, AsyncReadWriteLock};
 
@@ -737,7 +729,6 @@ runtime。
 相同也不能互换。若等待确有必要而 deadline 属于其他域，方法会返回 Timer domain 错误；
 Timer 注册或完成也可能返回错误。
 
-<!-- rs-lock-example: deadline-blocking -->
 ```rust
 use std::time::Duration;
 
@@ -760,7 +751,6 @@ monitor 构造 deadline，再等待：
 此示例要求 `qubit-lock` 启用 `async-monitor`，并直接依赖启用 `macros` 与
 `rt-multi-thread` feature 的 Tokio。
 
-<!-- rs-lock-example: deadline-async -->
 ```rust
 use std::time::Duration;
 
@@ -797,7 +787,6 @@ predicate 和回调都在持有 monitor 状态锁时执行；它们的 panic 会
 monitor-lock handshake。仅靠 atomic ordering 无法阻止 notification 落在 predicate
 检查和 waiter 注册之间：
 
-<!-- rs-lock-example: external-state-blocking -->
 ```rust
 use std::{
     sync::{
@@ -831,7 +820,6 @@ fn main() {
 
 异步协议相同；应使用组合式异步 helper，避免更新跨过 waiter 注册：
 
-<!-- rs-lock-example: external-state-async -->
 ```rust
 use std::sync::{
     Arc,

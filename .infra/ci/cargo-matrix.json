@@ -8,6 +8,7 @@
       "commands": [
         "test",
         "doc",
+        "doc-test",
         "clippy"
       ]
     },
@@ -20,6 +21,7 @@
       "commands": [
         "test",
         "doc",
+        "doc-test",
         "clippy"
       ]
     },
@@ -32,6 +34,7 @@
       "commands": [
         "test",
         "doc",
+        "doc-test",
         "clippy"
       ]
     },
@@ -45,6 +48,7 @@
       "commands": [
         "test",
         "doc",
+        "doc-test",
         "clippy"
       ]
     },
@@ -57,6 +61,7 @@
       "commands": [
         "test",
         "doc",
+        "doc-test",
         "clippy"
       ]
     },
@@ -69,6 +74,7 @@
       "commands": [
         "test",
         "doc",
+        "doc-test",
         "clippy"
       ]
     },
@@ -78,6 +84,7 @@
       "commands": [
         "test",
         "doc",
+        "doc-test",
         "clippy"
       ]
     }
