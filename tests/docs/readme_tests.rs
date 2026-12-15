@@ -193,13 +193,13 @@ fn test_async_external_predicate_example_uses_monitor_handshake_apis() {
 #[test]
 fn test_readme_documents_feature_tiers() {
     const BLOCKING_MONITOR_DEPENDENCY: &str =
-        "qubit-lock = { version = \"0.14\", default-features = false, features = [\"monitor\", \"parking-lot\"] }";
+        "qubit-lock = { version = \"0.15\", default-features = false, features = [\"monitor\", \"parking-lot\"] }";
     const STD_MONITOR_DEPENDENCY: &str =
-        "qubit-lock = { version = \"0.14\", default-features = false, features = [\"monitor\"] }";
+        "qubit-lock = { version = \"0.15\", default-features = false, features = [\"monitor\"] }";
     const ASYNC_LOCK_DEPENDENCY: &str =
-        "qubit-lock = { version = \"0.14\", default-features = false, features = [\"async-lock\"] }";
+        "qubit-lock = { version = \"0.15\", default-features = false, features = [\"async-lock\"] }";
     const ASYNC_MONITOR_DEPENDENCY: &str =
-        "qubit-lock = { version = \"0.14\", default-features = false, features = [\"async-monitor\"] }";
+        "qubit-lock = { version = \"0.15\", default-features = false, features = [\"async-monitor\"] }";
 
     assert!(CARGO_TOML.contains("default = []"));
     for document in [README_EN, README_ZH, USER_GUIDE_EN, USER_GUIDE_ZH] {

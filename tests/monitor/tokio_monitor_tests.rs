@@ -9,6 +9,7 @@
 
 use std::future::Future;
 use std::pin::Pin;
+use std::pin::pin;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
@@ -356,7 +357,7 @@ fn test_tokio_monitor_notify_one_without_waiter_is_not_retained() {
 
     let predicate_checks = Arc::new(AtomicUsize::new(0));
     let waiter_checks = Arc::clone(&predicate_checks);
-    let mut waiter = Box::pin(monitor.wait_while_async(
+    let mut waiter = pin!(monitor.wait_while_async(
         move |_| {
             waiter_checks.fetch_add(1, Ordering::SeqCst);
             true
@@ -477,7 +478,7 @@ fn test_tokio_monitor_notify_all_selects_registered_waiters_only() {
     drop(waiters);
 
     let future_checks = Arc::clone(&predicate_checks);
-    let mut future_waiter = Box::pin(monitor.wait_while_async(
+    let mut future_waiter = pin!(monitor.wait_while_async(
         move |blocked| {
             future_checks.fetch_add(1, Ordering::SeqCst);
             *blocked
@@ -561,7 +562,7 @@ fn test_tokio_monitor_cancelled_selected_waiter_discards_notification() {
 
     let future_checks = Arc::new(AtomicUsize::new(0));
     let future_waiter_checks = Arc::clone(&future_checks);
-    let mut future_waiter = Box::pin(monitor.wait_while_async(
+    let mut future_waiter = pin!(monitor.wait_while_async(
         move |_| {
             future_waiter_checks.fetch_add(1, Ordering::SeqCst);
             true
@@ -588,7 +589,7 @@ fn test_tokio_monitor_cancelled_selected_waiter_discards_notification() {
 async fn test_tokio_monitor_deadline_wins_over_simultaneous_notification() {
     let clock = ManualMonotonicClock::new_shared();
     let monitor = TokioMonitor::with_timer(false, clock.new_timer());
-    let mut waiter = Box::pin(monitor.wait_until_for_async(Duration::from_secs(1), |ready| *ready, |_| ()));
+    let mut waiter = pin!(monitor.wait_until_for_async(Duration::from_secs(1), |ready| *ready, |_| ()));
     let wake_counter = Arc::new(WakeCounter::default());
 
     assert!(poll_once(waiter.as_mut(), &wake_counter).is_pending());
@@ -648,7 +649,7 @@ async fn assert_panicking_combined_mutation_does_not_notify(notify_all: bool) {
 #[tokio::test(flavor = "current_thread")]
 async fn test_tokio_monitor_reports_timeout_duration_overflow() {
     let monitor = TokioMonitor::current(());
-    let mut waiter = Box::pin(monitor.wait_while_for_async(Duration::MAX, |_| true, |_| ()));
+    let mut waiter = pin!(monitor.wait_while_for_async(Duration::MAX, |_| true, |_| ()));
     let wake_counter = Arc::new(WakeCounter::default());
 
     assert!(matches!(
@@ -852,7 +853,7 @@ async fn test_tokio_monitor_deadline_helpers_wait_and_complete() {
         .now()
         .checked_add(WAIT_TIMEOUT)
         .expect("manual clock deadline should be representable");
-    let mut ready_wait = Box::pin(ready_monitor.wait_until_with_deadline_async(ready_deadline, |ready| *ready, |_| 7));
+    let mut ready_wait = pin!(ready_monitor.wait_until_with_deadline_async(ready_deadline, |ready| *ready, |_| 7));
     let wake_counter = Arc::new(WakeCounter::default());
 
     assert!(poll_once(ready_wait.as_mut(), &wake_counter).is_pending());
@@ -868,8 +869,7 @@ async fn test_tokio_monitor_deadline_helpers_wait_and_complete() {
         .now()
         .checked_add(WAIT_TIMEOUT)
         .expect("manual clock deadline should be representable");
-    let mut timeout_wait =
-        Box::pin(timeout_monitor.wait_until_ready_with_deadline_async(timeout_deadline, |ready| *ready));
+    let mut timeout_wait = pin!(timeout_monitor.wait_until_ready_with_deadline_async(timeout_deadline, |ready| *ready));
 
     assert!(poll_once(timeout_wait.as_mut(), &wake_counter).is_pending());
     let _ = clock
@@ -886,7 +886,7 @@ async fn test_tokio_monitor_deadline_helpers_wait_and_complete() {
         .now()
         .checked_add(WAIT_TIMEOUT)
         .expect("manual clock deadline should be representable");
-    let mut repeat_wait = Box::pin(repeat_monitor.wait_while_with_deadline_async(repeat_deadline, |_| true, |_| ()));
+    let mut repeat_wait = pin!(repeat_monitor.wait_while_with_deadline_async(repeat_deadline, |_| true, |_| ()));
 
     assert!(poll_once(repeat_wait.as_mut(), &wake_counter).is_pending());
     repeat_monitor.notify_one();
@@ -1091,7 +1091,7 @@ async fn test_tokio_monitor_deadline_cancel_unselected_waiter_cleans_up() {
     drop(cancelled);
     assert_eq!(clock.pending_waiters(), 0);
 
-    let mut successor = Box::pin(monitor.wait_until_with_deadline_async(deadline, |ready| *ready, |_| 9));
+    let mut successor = pin!(monitor.wait_until_with_deadline_async(deadline, |ready| *ready, |_| 9));
     assert!(poll_once(successor.as_mut(), &wakes).is_pending());
     monitor.with_write_notify_one_async(|ready| *ready = true).await;
     let result = match poll_once(successor.as_mut(), &wakes) {
@@ -1155,7 +1155,7 @@ async fn test_tokio_monitor_async_wait_while_for_includes_initial_predicate_time
     let predicate_clock = Arc::clone(&clock);
     let predicate_checks = Arc::new(AtomicUsize::new(0));
     let predicate_check_counter = Arc::clone(&predicate_checks);
-    let mut waiter = Box::pin(monitor.wait_while_for_async(
+    let mut waiter = pin!(monitor.wait_while_for_async(
         WAIT_TIMEOUT,
         move |_| {
             if predicate_check_counter.fetch_add(1, Ordering::SeqCst) == 0 {
@@ -1291,7 +1291,7 @@ async fn test_tokio_monitor_async_wait_while_for_zero_timeout_checks_predicate_o
 #[tokio::test(start_paused = true)]
 async fn test_tokio_monitor_async_wait_until_runs_action_after_notify() {
     let monitor = TokioMonitor::current(false);
-    let mut waiter = Box::pin(monitor.wait_until_async(
+    let mut waiter = pin!(monitor.wait_until_async(
         |ready| *ready,
         |ready| {
             *ready = false;
@@ -1311,7 +1311,7 @@ async fn test_tokio_monitor_async_wait_until_runs_action_after_notify() {
 #[tokio::test(start_paused = true)]
 async fn test_tokio_monitor_async_wait_while_for_returns_ready_after_notify() {
     let monitor = TokioMonitor::current(false);
-    let mut waiter = Box::pin(monitor.wait_while_for_async(
+    let mut waiter = pin!(monitor.wait_while_for_async(
         Duration::from_secs(1),
         |ready| !*ready,
         |ready| {

@@ -3,7 +3,7 @@
 [![Rust CI](https://github.com/qubit-ltd/rs-lock/actions/workflows/ci.yml/badge.svg)](https://github.com/qubit-ltd/rs-lock/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/endpoint?url=https://qubit-ltd.github.io/rs-lock/coverage-badge.json)](https://qubit-ltd.github.io/rs-lock/coverage/)
 [![Crates.io](https://img.shields.io/crates/v/qubit-lock.svg?color=blue)](https://crates.io/crates/qubit-lock)
-[![Rust](https://img.shields.io/badge/rust-1.94+-blue.svg?logo=rust)](https://www.rust-lang.org)
+[![Rust](https://img.shields.io/badge/rust-1.100.1+-blue.svg?logo=rust)](https://www.rust-lang.org)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![English Document](https://img.shields.io/badge/Document-English-blue.svg)](README.md)
 
@@ -152,35 +152,35 @@ fn main() {
 
 ```toml
 [dependencies]
-qubit-lock = { version = "0.14", default-features = false }
+qubit-lock = { version = "0.15", default-features = false }
 ```
 
 只使用 `StdMonitor`，无需 `parking_lot` 依赖：
 
 ```toml
 [dependencies]
-qubit-lock = { version = "0.14", default-features = false, features = ["monitor"] }
+qubit-lock = { version = "0.15", default-features = false, features = ["monitor"] }
 ```
 
 使用 `ParkingLotMonitor`：
 
 ```toml
 [dependencies]
-qubit-lock = { version = "0.14", default-features = false, features = ["monitor", "parking-lot"] }
+qubit-lock = { version = "0.15", default-features = false, features = ["monitor", "parking-lot"] }
 ```
 
 启用 Tokio 锁但不启用 Tokio monitor：
 
 ```toml
 [dependencies]
-qubit-lock = { version = "0.14", default-features = false, features = ["async-lock"] }
+qubit-lock = { version = "0.15", default-features = false, features = ["async-lock"] }
 ```
 
 启用 Tokio monitor 和计时等待：
 
 ```toml
 [dependencies]
-qubit-lock = { version = "0.14", default-features = false, features = ["async-monitor"] }
+qubit-lock = { version = "0.15", default-features = false, features = ["async-monitor"] }
 ```
 
 如果应用创建 Tokio runtime，应在应用自己的 `Cargo.toml` 中启用所需 runtime

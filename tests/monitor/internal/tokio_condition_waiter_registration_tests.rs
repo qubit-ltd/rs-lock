@@ -9,6 +9,7 @@
 
 use std::future::Future;
 use std::pin::Pin;
+use std::pin::pin;
 use std::task::Context;
 use std::task::Poll;
 use std::task::Waker;
@@ -41,7 +42,7 @@ fn assert_cancelled_registration_is_removed(timed: bool) {
     assert!(cancelled.as_mut().poll(&mut context).is_pending());
     drop(cancelled);
 
-    let mut successor = Box::pin(monitor.wait_until_async(|ready| *ready, |ready| *ready));
+    let mut successor = pin!(monitor.wait_until_async(|ready| *ready, |ready| *ready));
     assert!(successor.as_mut().poll(&mut context).is_pending());
     let mut update = Box::pin(monitor.with_write_async(|ready| *ready = true));
     assert!(matches!(update.as_mut().poll(&mut context), Poll::Ready(())));

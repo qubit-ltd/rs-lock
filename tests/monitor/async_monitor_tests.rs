@@ -11,6 +11,7 @@ use std::future::Future;
 use std::panic::AssertUnwindSafe;
 use std::panic::catch_unwind;
 use std::pin::Pin;
+use std::pin::pin;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
@@ -77,8 +78,8 @@ async fn test_async_monitor_default_notify_one_wakes_one_registered_waiter() {
     let monitor = TokioMonitor::current(false);
     let first_wakes = Arc::new(NotificationWakeCounter::default());
     let second_wakes = Arc::new(NotificationWakeCounter::default());
-    let mut first = Box::pin(monitor.wait_until_async(|ready| *ready, |ready| *ready));
-    let mut second = Box::pin(monitor.wait_until_async(|ready| *ready, |ready| *ready));
+    let mut first = pin!(monitor.wait_until_async(|ready| *ready, |ready| *ready));
+    let mut second = pin!(monitor.wait_until_async(|ready| *ready, |ready| *ready));
     assert!(poll_notification(first.as_mut(), &first_wakes).is_pending());
     assert!(poll_notification(second.as_mut(), &second_wakes).is_pending());
 
@@ -110,8 +111,8 @@ async fn test_async_monitor_default_notify_all_wakes_all_registered_waiters() {
     let monitor = Arc::new(TokioMonitor::current(false));
     let first_wakes = Arc::new(NotificationWakeCounter::default());
     let second_wakes = Arc::new(NotificationWakeCounter::default());
-    let mut first = Box::pin(monitor.wait_until_async(|ready| *ready, |ready| *ready));
-    let mut second = Box::pin(monitor.wait_until_async(|ready| *ready, |ready| *ready));
+    let mut first = pin!(monitor.wait_until_async(|ready| *ready, |ready| *ready));
+    let mut second = pin!(monitor.wait_until_async(|ready| *ready, |ready| *ready));
     assert!(poll_notification(first.as_mut(), &first_wakes).is_pending());
     assert!(poll_notification(second.as_mut(), &second_wakes).is_pending());
 
@@ -128,8 +129,8 @@ async fn test_async_monitor_default_notify_skips_notification_on_panic() {
         let monitor = TokioMonitor::current(false);
         let first_wakes = Arc::new(NotificationWakeCounter::default());
         let second_wakes = Arc::new(NotificationWakeCounter::default());
-        let mut first = Box::pin(monitor.wait_until_async(|ready| *ready, |ready| *ready));
-        let mut second = Box::pin(monitor.wait_until_async(|ready| *ready, |ready| *ready));
+        let mut first = pin!(monitor.wait_until_async(|ready| *ready, |ready| *ready));
+        let mut second = pin!(monitor.wait_until_async(|ready| *ready, |ready| *ready));
         assert!(poll_notification(first.as_mut(), &first_wakes).is_pending());
         assert!(poll_notification(second.as_mut(), &second_wakes).is_pending());
         let operation_wakes = Arc::new(NotificationWakeCounter::default());

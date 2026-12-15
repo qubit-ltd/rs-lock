@@ -3,7 +3,7 @@
 [![Rust CI](https://github.com/qubit-ltd/rs-lock/actions/workflows/ci.yml/badge.svg)](https://github.com/qubit-ltd/rs-lock/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/endpoint?url=https://qubit-ltd.github.io/rs-lock/coverage-badge.json)](https://qubit-ltd.github.io/rs-lock/coverage/)
 [![Crates.io](https://img.shields.io/crates/v/qubit-lock.svg?color=blue)](https://crates.io/crates/qubit-lock)
-[![Rust](https://img.shields.io/badge/rust-1.94+-blue.svg?logo=rust)](https://www.rust-lang.org)
+[![Rust](https://img.shields.io/badge/rust-1.100.1+-blue.svg?logo=rust)](https://www.rust-lang.org)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![中文文档](https://img.shields.io/badge/文档-中文版-blue.svg)](README.zh_CN.md)
 
@@ -169,35 +169,35 @@ Use only synchronous lock traits and standard-library implementations:
 
 ```toml
 [dependencies]
-qubit-lock = { version = "0.14", default-features = false }
+qubit-lock = { version = "0.15", default-features = false }
 ```
 
 Use `StdMonitor` without a `parking_lot` dependency:
 
 ```toml
 [dependencies]
-qubit-lock = { version = "0.14", default-features = false, features = ["monitor"] }
+qubit-lock = { version = "0.15", default-features = false, features = ["monitor"] }
 ```
 
 Use `ParkingLotMonitor`:
 
 ```toml
 [dependencies]
-qubit-lock = { version = "0.14", default-features = false, features = ["monitor", "parking-lot"] }
+qubit-lock = { version = "0.15", default-features = false, features = ["monitor", "parking-lot"] }
 ```
 
 Enable Tokio locks without Tokio monitors:
 
 ```toml
 [dependencies]
-qubit-lock = { version = "0.14", default-features = false, features = ["async-lock"] }
+qubit-lock = { version = "0.15", default-features = false, features = ["async-lock"] }
 ```
 
 Enable Tokio monitors and timed waits:
 
 ```toml
 [dependencies]
-qubit-lock = { version = "0.14", default-features = false, features = ["async-monitor"] }
+qubit-lock = { version = "0.15", default-features = false, features = ["async-monitor"] }
 ```
 
 Applications that create a Tokio runtime must enable their required runtime
