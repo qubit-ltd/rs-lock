@@ -192,33 +192,37 @@ fn test_async_external_predicate_example_uses_monitor_handshake_apis() {
 /// document the async feature tiers.
 #[test]
 fn test_readme_documents_feature_tiers() {
-    const BLOCKING_MONITOR_DEPENDENCY: &str =
-        "qubit-lock = { version = \"0.15\", default-features = false, features = [\"monitor\", \"parking-lot\"] }";
-    const STD_MONITOR_DEPENDENCY: &str =
-        "qubit-lock = { version = \"0.15\", default-features = false, features = [\"monitor\"] }";
-    const ASYNC_LOCK_DEPENDENCY: &str =
-        "qubit-lock = { version = \"0.15\", default-features = false, features = [\"async-lock\"] }";
-    const ASYNC_MONITOR_DEPENDENCY: &str =
-        "qubit-lock = { version = \"0.15\", default-features = false, features = [\"async-monitor\"] }";
+    let requirement = package_minor_requirement();
+    let blocking_monitor_dependency = format!(
+        "qubit-lock = {{ version = \"{requirement}\", default-features = false, features = [\"monitor\", \"parking-lot\"] }}"
+    );
+    let std_monitor_dependency =
+        format!("qubit-lock = {{ version = \"{requirement}\", default-features = false, features = [\"monitor\"] }}");
+    let async_lock_dependency = format!(
+        "qubit-lock = {{ version = \"{requirement}\", default-features = false, features = [\"async-lock\"] }}"
+    );
+    let async_monitor_dependency = format!(
+        "qubit-lock = {{ version = \"{requirement}\", default-features = false, features = [\"async-monitor\"] }}"
+    );
 
     assert!(CARGO_TOML.contains("default = []"));
     for document in [README_EN, README_ZH, USER_GUIDE_EN, USER_GUIDE_ZH] {
         assert!(
-            document.contains(BLOCKING_MONITOR_DEPENDENCY),
+            document.contains(&blocking_monitor_dependency),
             "blocking monitor example must select both required features",
         );
         assert!(
-            document.contains(ASYNC_LOCK_DEPENDENCY),
+            document.contains(&async_lock_dependency),
             "async-lock example must select its feature",
         );
         assert!(
-            document.contains(ASYNC_MONITOR_DEPENDENCY),
+            document.contains(&async_monitor_dependency),
             "async-monitor example must select its feature",
         );
     }
     for document in [README_EN, README_ZH] {
         assert!(
-            document.contains(STD_MONITOR_DEPENDENCY),
+            document.contains(&std_monitor_dependency),
             "StdMonitor example must select only the monitor feature",
         );
     }
@@ -341,32 +345,24 @@ fn test_readme_dependency_versions_match_cargo_toml() {
     let cargo_version = manifest_package_version(&manifest);
     let package_ver = Version::parse(cargo_version).expect("Invalid package version in Cargo.toml");
 
-    let readme_en_reqs = extract_readme_dependency_versions(README_EN);
-    let readme_zh_reqs = extract_readme_dependency_versions(README_ZH);
-    let readme_en_dependency_count = count_readme_dependency_lines(README_EN);
-    let readme_zh_dependency_count = count_readme_dependency_lines(README_ZH);
-
-    assert!(
-        !readme_en_reqs.is_empty(),
-        "README.md does not contain any qubit-lock dependency versions"
-    );
-    assert!(
-        !readme_zh_reqs.is_empty(),
-        "README.zh_CN.md does not contain any qubit-lock dependency versions"
-    );
-    assert_eq!(
-        readme_en_reqs.len(),
-        readme_en_dependency_count,
-        "README.md has qubit-lock dependency lines that were not parsed"
-    );
-    assert_eq!(
-        readme_zh_reqs.len(),
-        readme_zh_dependency_count,
-        "README.zh_CN.md has qubit-lock dependency lines that were not parsed"
-    );
-
-    assert_readme_versions_match("README.md", &readme_en_reqs, &package_ver, cargo_version);
-    assert_readme_versions_match("README.zh_CN.md", &readme_zh_reqs, &package_ver, cargo_version);
+    for (filename, content) in [
+        ("README.md", README_EN),
+        ("README.zh_CN.md", README_ZH),
+        ("doc/user_guide.md", USER_GUIDE_EN),
+        ("doc/user_guide.zh_CN.md", USER_GUIDE_ZH),
+    ] {
+        let requirements = extract_readme_dependency_versions(content);
+        assert!(
+            !requirements.is_empty(),
+            "{filename} has no qubit-lock dependency versions"
+        );
+        assert_eq!(
+            requirements.len(),
+            count_readme_dependency_lines(content),
+            "{filename} has qubit-lock dependency lines that were not parsed",
+        );
+        assert_readme_versions_match(filename, &requirements, &package_ver, cargo_version);
+    }
 }
 
 /// Ensures both user guides use the same `qubit-clock` requirement as
@@ -419,6 +415,14 @@ fn manifest_package_version(manifest: &toml::Value) -> &str {
         .and_then(|package| package.get("version"))
         .and_then(toml::Value::as_str)
         .expect("manifest package must declare a string version")
+}
+
+/// Returns the caret requirement for the package's current major and minor.
+fn package_minor_requirement() -> String {
+    let manifest = parse_manifest(CARGO_TOML);
+    let package_version = manifest_package_version(&manifest);
+    let version = Version::parse(package_version).expect("Invalid package version in Cargo.toml");
+    format!("^{}.{}", version.major, version.minor)
 }
 
 fn manifest_feature_names(manifest: &toml::Value) -> BTreeSet<&str> {

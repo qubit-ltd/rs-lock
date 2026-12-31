@@ -1,6 +1,6 @@
 [package]
 name = "qubit-lock"
-version = "0.15.1"
+version = "0.16.0"
 edition = "2024"
 rust-version = "1.100.1"
 authors = ["Haixing Hu <starfish.hu@gmail.com>"]
@@ -46,7 +46,7 @@ parking_lot = { version = "^0.12", optional = true }
 loom = { version = "^0.7", optional = true }
 tokio = { version = "^1.54", default-features = false, optional = true }
 
-qubit-clock = { version = "^0.14", optional = true }
+qubit-clock = { version = "^0.15", optional = true }
 
 [dev-dependencies]
 criterion = { version = "^0.8", default-features = false }
@@ -54,8 +54,8 @@ semver = { version = "^1.0", default-features = false }
 toml = "^1.2"
 tokio = { version = "^1.54", default-features = false, features = ["macros", "rt-multi-thread", "test-util", "time"] }
 
-qubit-collections = "^0.3"
-qubit-clock = { version = "^0.14", features = ["test-util"] }
+qubit-collections = "^0.4"
+qubit-clock = { version = "^0.15", features = ["test-util"] }
 
 [[example]]
 name = "clone_test"
